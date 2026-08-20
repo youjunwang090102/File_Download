@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Access Gateway</title>
+  <style>
+    /* 專業企業級 NAS / WebDAV 系統風格 */
+    body {
+      font-family: "Consolas", "Courier New", monospace;
+      background-color: #e5e5e5; /* 網頁外部淺灰底色 */
+      color: #333333;
+      margin: 0;
+      padding: 0;
+    }
+    .header-bar {
+      background-color: #002b49; /* 深藍色系統頂部列 */
+      color: #ffffff;
+      padding: 12px 24px;
+      border-bottom: 4px solid #0055a4;
+    }
+    .header-bar h1 {
+      margin: 0;
+      font-size: 1.1em;
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+    .container {
+      background-color: #ffffff; /* 主內容區塊的白色矩形 */
+      border: 1px solid #aaaaaa;
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 25px;
+      box-shadow: 2px 2px 0px rgba(0,0,0,0.1); /* 傳統硬切邊陰影 */
+    }
+    .system-msg {
+      background-color: #fff3cd; /* 系統提示的黃色底色矩形 */
+      border: 1px solid #ffeeba;
+      color: #856404;
+      padding: 10px 15px;
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    /* 表格與表單設計 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #cccccc; /* 明確的表格矩形框線 */
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #dddddd; /* 表頭底色 */
+      font-weight: bold;
+      color: #000;
+    }
+    tr:nth-child(even) td {
+      background-color: #f8f8f8; /* 斑馬紋底色，增加閱讀性 */
+    }
+    .auth-table {
+      width: 100%;
+      max-width: 450px;
+      margin-bottom: 10px;
+    }
+    .auth-table td {
+      border: none;
+      background-color: transparent !important;
+      padding: 6px 0;
+    }
+    input {
+      font-family: "Consolas", "Courier New", monospace;
+      border: 1px solid #888888;
+      background-color: #fafafa;
+      padding: 8px;
+      width: 90%;
+      box-sizing: border-box;
+    }
+    input:focus {
+      background-color: #ffffff;
+      border-color: #0055a4;
+      outline: none;
+    }
+    button {
+      font-family: "Consolas", "Courier New", monospace;
+      background-color: #0055a4; /* 專業按鈕色 */
+      color: white;
+      border: 1px solid #003366;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #003b73;
+    }
+    button:disabled {
+      background-color: #888888;
+      border-color: #555555;
+      cursor: wait;
+    }
+    a {
+      color: #0055a4;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .icon {
+      margin-right: 8px;
+    }
+    .error-text {
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      padding: 10px 15px;
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 0.9em;
+    }
+    .footer {
+      text-align: center;
+      font-size: 0.85em;
+      color: #777777;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 系統頂部導覽列 -->
+  <div class="header-bar">
+    <h1>[::] DATA_STORAGE_GATEWAY // 數位科技概論資料庫</h1>
+  </div>
+
+  <!-- 主內容白色矩形區塊 -->
+  <div class="container">
+    
+    <!-- 登入驗證區塊 -->
+    <div id="login-section">
+      <div class="system-msg">
+        <strong>Status:</strong> Authentication Required. <br>
+        請輸入您的存取憑證以連接至專屬資料節點。
+      </div>
+      
+      <table class="auth-table">
+        <tr>
+          <td width="30%"><strong>User ID:</strong></td>
+          <td><input type="email" id="email" placeholder="user@domain.com"></td>
+        </tr>
+        <tr>
+          <td><strong>Password:</strong></td>
+          <td><input type="password" id="password" placeholder="********"></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><button id="login-btn">Connect</button></td>
+        </tr>
+      </table>
+      <div id="error-msg" class="error-text" style="display: none;"></div>
+    </div>
+
+    <!-- 檔案目錄區塊 (驗證成功後顯示) -->
+    <div id="content-section" style="display: none;">
+      <div class="system-msg" style="background-color: #d4edda; border-color: #c3e6cb; color: #155724;">
+        <strong>Connection Established.</strong> <br>
+        Current session: <span id="user-display" style="font-weight:bold;"></span>
+      </div>
+      
+      <p>Index of /secure/digital_tech/materials</p>
+      
+      <table>
+        <tr>
+          <th width="45%">File Name</th>
+          <th width="25%">Last Modified</th>
+          <th width="15%">Size</th>
+          <th width="15%">Action</th>
+        </tr>
+        <tr>
+          <td><a href="#" onclick="return false;"><span class="icon">📁</span>.. (Parent Directory)</a></td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td><span class="icon">📄</span><strong>數位科技總複習講義_授權版.pdf</strong></td>
+          <td>2026-08-21</td>
+          <td>Encrypted</td>
+          <td><button id="download-btn">Download</button></td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- 底部偽裝伺服器簽名 -->
+  <div class="footer">
+    Private NAS Network / Secure Transmission Protocol Active<br>
+    Server Time: <span id="server-time"></span>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+    // 取得當前時間顯示在 Footer 增加真實感
+    document.getElementById('server-time').innerText = new Date().toUTCString();
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQOrIZ3-O2hgUZqDEKDolZ7HHnxrE0eZo",
+      authDomain: "studyguide-portal.firebaseapp.com",
+      projectId: "studyguide-portal",
+      storageBucket: "studyguide-portal.firebasestorage.app",
+      messagingSenderId: "845819685206",
+      appId: "1:845819685206:web:6a223357d0450ed81ecef7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const errorMsg = document.getElementById('error-msg');
+
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const loginBtn = document.getElementById('login-btn');
+      
+      errorMsg.style.display = 'none';
+      loginBtn.innerText = "Verifying...";
+      loginBtn.disabled = true;
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        const docRef = doc(db, "readers", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const driveLink = docSnap.data().driveLink;
+          
+          document.getElementById('login-section').style.display = 'none';
+          document.getElementById('content-section').style.display = 'block';
+          document.getElementById('user-display').innerText = user.email;
+          
+          // 綁定「開新分頁觸發下載」邏輯 (防護主系統不被 Google 綁架跳轉)
+          document.getElementById('download-btn').onclick = () => {
+            const btn = document.getElementById('download-btn');
+            btn.innerText = "Requesting...";
+            btn.disabled = true;
+
+            const match = driveLink.match(/\/d\/(.+?)\//);
+            if (match && match[1]) {
+              const fileId = match[1];
+              const directDownloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}&confirm=t`;
+              
+              window.open(directDownloadUrl, '_blank');
+              
+              setTimeout(() => {
+                btn.innerText = "Download";
+                btn.disabled = false;
+              }, 2000);
+            } else {
+              window.open(driveLink, '_blank'); 
+              btn.innerText = "Download";
+              btn.disabled = false;
+            }
+          };
+        } else {
+          errorMsg.innerText = "Error 403: Node access forbidden (No payload linked).";
+          errorMsg.style.display = 'block';
+        }
+      } catch (error) {
+        console.error(error);
+        errorMsg.innerText = "Error 401: Invalid credentials.";
+        errorMsg.style.display = 'block';
+      } finally {
+        loginBtn.innerText = "Connect";
+        loginBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
