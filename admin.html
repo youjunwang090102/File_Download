@@ -6,67 +6,123 @@
   <title>System Monitor // ADMIN</title>
   <style>
     /* 專業系統監控台風格 (Root 權限深紅色系) */
-    body { font-family: "Consolas", "Courier New", monospace; background-color: #e5e5e5; color: #333333; margin: 0; padding: 0; }
-    .header-bar { background-color: #4a0000; color: #ffffff; padding: 12px 24px; border-bottom: 4px solid #8b0000; }
-    .header-bar h1 { margin: 0; font-size: 1.1em; font-weight: normal; letter-spacing: 1px; }
-    .container { background-color: #ffffff; border: 1px solid #aaaaaa; max-width: 1000px; margin: 30px auto; padding: 25px; box-shadow: 2px 2px 0px rgba(0,0,0,0.1); }
-    .system-msg { background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 10px 15px; margin-bottom: 20px; font-size: 0.9em; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9em; }
-    th, td { border: 1px solid #cccccc; padding: 8px 12px; text-align: left; vertical-align: top; }
-    th { background-color: #dddddd; font-weight: bold; color: #000; }
-    tr:nth-child(even) td { background-color: #f8f8f8; }
-    input { font-family: "Consolas", "Courier New", monospace; border: 1px solid #888888; background-color: #fafafa; padding: 8px; width: 250px; }
-    button { font-family: "Consolas", "Courier New", monospace; background-color: #8b0000; color: white; border: 1px solid #4a0000; padding: 8px 20px; cursor: pointer; font-weight: bold; }
-    button:hover { background-color: #5c0000; }
+    body { font-family: "Consolas", "Courier New", monospace; background-color: #1e1e1e; color: #d4d4d4; margin: 0; padding: 0; }
+    .header-bar { background-color: #660000; color: #ffffff; padding: 12px 24px; border-bottom: 2px solid #ff3333; display: flex; justify-content: space-between; align-items: center;}
+    .header-bar h1 { margin: 0; font-size: 1.2em; font-weight: normal; letter-spacing: 1px; text-shadow: 1px 1px 2px #000; }
+    .container { background-color: #252526; border: 1px solid #444; max-width: 1000px; margin: 30px auto; padding: 0; box-shadow: 0px 5px 15px rgba(0,0,0,0.5); }
+    
+    /* 登入區塊 */
+    .login-box { padding: 40px; text-align: center; }
+    .login-box input { display: block; margin: 10px auto; width: 250px; background: #333; color: #fff; border: 1px solid #555; padding: 10px; font-family: inherit; }
+    .login-box button { margin-top: 15px; padding: 10px 30px; background-color: #8b0000; color: white; border: 1px solid #ff3333; cursor: pointer; font-family: inherit; font-weight: bold; }
+    .login-box button:hover { background-color: #aa0000; }
+    
+    /* 儀表板導覽列 */
+    .tabs { display: flex; background-color: #333333; border-bottom: 1px solid #555; }
+    .tab { padding: 10px 20px; cursor: pointer; color: #aaa; user-select: none; border-right: 1px solid #444; }
+    .tab.active { background-color: #252526; color: #ff5555; border-top: 2px solid #ff3333; font-weight: bold; }
+    .tab:hover:not(.active) { background-color: #3e3e42; color: #fff; }
+    
+    /* 內容區塊 */
+    .panel-content { padding: 25px; display: none; }
+    .panel-content.active { display: block; }
+    
+    /* 表格設計 */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-top: 10px; }
+    th, td { border: 1px solid #444; padding: 8px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #333333; font-weight: bold; color: #ccc; }
+    tr:nth-child(even) td { background-color: #2a2a2b; }
+    
+    /* 表單設計 */
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; color: #aaa; }
+    .form-group input { width: 100%; max-width: 400px; background: #1e1e1e; color: #fff; border: 1px solid #555; padding: 8px; font-family: inherit; }
+    .btn-action { background-color: #8b0000; color: white; border: 1px solid #ff3333; padding: 8px 15px; cursor: pointer; font-family: inherit; }
+    .btn-action:hover { background-color: #aa0000; }
+    
+    /* 小元件 */
     .badge { background-color: #0055a4; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
-    .log-box { font-size: 0.8em; color: #555; max-height: 80px; overflow-y: auto; background: #eee; padding: 4px; border: 1px solid #ccc; margin-top: 4px; }
+    .log-box { font-size: 0.8em; color: #9cdcfe; max-height: 80px; overflow-y: auto; background: #1e1e1e; padding: 4px; border: 1px solid #444; }
+    .sys-msg { padding: 10px; background-color: #332b00; border-left: 4px solid #d7ba7d; color: #d7ba7d; margin-bottom: 15px; }
   </style>
 </head>
 <body>
 
   <div class="header-bar">
-    <h1>[ROOT] SYSTEM_MONITOR // 使用者存取日誌與狀態分析</h1>
+    <h1>[ROOT] ADMIN_CONSOLE // 系統監控與權限配發</h1>
+    <span style="font-size: 0.8em; color: #ff9999;">Session: Active</span>
   </div>
 
   <div class="container">
     <!-- 管理員登入區塊 -->
-    <div id="login-section">
-      <div class="system-msg"><strong>Access Restricted:</strong> 請輸入 Root 管理員憑證。</div>
-      <input type="email" id="email" placeholder="Admin Email">
+    <div id="login-section" class="login-box">
+      <h2>AUTHENTICATION REQUIRED</h2>
+      <p style="color: #888;">請輸入系統管理員憑證</p>
+      <input type="email" id="email" placeholder="Root Email">
       <input type="password" id="password" placeholder="Password">
-      <button id="login-btn">System Login</button>
-      <div id="error-msg" style="color: red; margin-top: 10px; font-weight: bold;"></div>
+      <button id="login-btn">Initialize Connection</button>
+      <div id="error-msg" style="color: #ff3333; margin-top: 15px; font-weight: bold;"></div>
     </div>
 
-    <!-- 監控報表區塊 -->
+    <!-- 系統主控台 (登入後顯示) -->
     <div id="dashboard-section" style="display: none;">
-      <div class="system-msg" style="background-color: #d4edda; border-color: #c3e6cb; color: #155724;">
-        <strong>System Online.</strong> 成功取得所有節點存取日誌。
-        <button id="refresh-btn" style="float: right; padding: 2px 10px; background-color: #155724;">Refresh</button>
+      
+      <!-- 頁籤導覽列 -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('monitor')">▶ 節點監控 (Monitor)</div>
+        <div class="tab" onclick="switchTab('provision')">▶ 權限配發 (Provisioning)</div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th width="15%">User UID</th>
-            <th width="10%">Downloads</th>
-            <th width="20%">Last Login</th>
-            <th width="25%">Device & Browser</th>
-            <th width="30%">Activity Logs (Latest 5)</th>
-          </tr>
-        </thead>
-        <tbody id="log-table-body">
-          <!-- 資料將透過 JS 動態填入 -->
-        </tbody>
-      </table>
+      <!-- 頁籤 1: 監控報表 -->
+      <div id="tab-monitor" class="panel-content active">
+        <div class="sys-msg">系統狀態：資料庫連線正常。顯示所有節點活動紀錄。
+          <button id="refresh-btn" class="btn-action" style="float: right; padding: 2px 10px;">Refresh Data</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th width="15%">User ID</th>
+              <th width="10%">DL Count</th>
+              <th width="20%">Last Login</th>
+              <th width="25%">Device & Browser</th>
+              <th width="30%">Activity Logs</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body">
+            <!-- 資料動態填入 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 頁籤 2: 權限發放 (新增使用者) -->
+      <div id="tab-provision" class="panel-content">
+        <div class="sys-msg">建立新使用者憑證，並自動配置 Google Drive 檔案權限。</div>
+        
+        <div class="form-group">
+          <label>1. 設定學生登入信箱 (Email)</label>
+          <input type="email" id="new-email" placeholder="student@example.com">
+        </div>
+        <div class="form-group">
+          <label>2. 設定登入密碼 (最少 6 碼)</label>
+          <input type="text" id="new-password" placeholder="password123">
+        </div>
+        <div class="form-group">
+          <label>3. 綁定 Google Drive 講義連結</label>
+          <input type="text" id="new-link" placeholder="https://drive.google.com/file/d/.../view">
+        </div>
+        
+        <button id="create-user-btn" class="btn-action">Deploy New Node (建立帳號與權限)</button>
+        <div id="create-msg" style="margin-top: 15px; font-weight: bold;"></div>
+      </div>
+
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-    // 引入抓取整個集合資料的工具：collection, getDocs
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+    // 引入 setDoc 用來建立新資料
+    import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDQOrIZ3-O2hgUZqDEKDolZ7HHnxrE0eZo",
@@ -81,79 +137,146 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // 請在這裡設定你的管理員信箱，作為前端雙重防護
+    // ==========================================
+    // ⚠️ 記得在這裡填入你的管理員信箱！
+    // ==========================================
     const ADMIN_EMAIL = "youjunwang.0102@gmail.com"; 
 
-    const errorMsg = document.getElementById('error-msg');
-    const tableBody = document.getElementById('log-table-body');
+    // 切換頁籤邏輯
+    window.switchTab = function(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    };
 
+    // 抓取報表資料邏輯
     async function fetchLogs() {
-      tableBody.innerHTML = "<tr><td colspan='5'>Loading data from nodes...</td></tr>";
+      const tableBody = document.getElementById('log-table-body');
+      tableBody.innerHTML = "<tr><td colspan='5'>Querying database nodes...</td></tr>";
       try {
-        // 去抓取資料庫裡 readers 集合的「所有文件」
         const querySnapshot = await getDocs(collection(db, "readers"));
         tableBody.innerHTML = "";
         
-        querySnapshot.forEach((doc) => {
-          const data = doc.data();
-          const uid = doc.id;
+        querySnapshot.forEach((d) => {
+          const data = d.data();
+          const uid = d.id;
           const downloads = data.downloadCount || 0;
-          const lastLogin = data.lastLogin || "從未登入";
+          const lastLogin = data.lastLogin || "Never";
           const device = data.lastDevice || "N/A";
           
-          // 整理流水帳紀錄 (反轉陣列讓最新的在最上面，並最多顯示5筆)
-          let logsHtml = "無紀錄";
+          let logsHtml = "No logs";
           if (data.activityLogs && data.activityLogs.length > 0) {
             const recentLogs = data.activityLogs.slice().reverse().slice(0, 5);
             logsHtml = `<div class="log-box">` + recentLogs.join("<br>") + `</div>`;
           }
 
-          // 產生表格行 (Row)
-          const row = `
+          tableBody.innerHTML += `
             <tr>
-              <td style="font-size: 0.8em; color: #0055a4;">${uid}</td>
+              <td style="color: #d7ba7d; word-break: break-all;">${uid}</td>
               <td><span class="badge">${downloads}</span></td>
               <td>${lastLogin}</td>
               <td>${device}</td>
               <td>${logsHtml}</td>
             </tr>
           `;
-          tableBody.innerHTML += row;
         });
       } catch (error) {
-        console.error(error);
-        tableBody.innerHTML = "<tr><td colspan='5' style='color:red;'>無法抓取資料，請確認登入身分是否為管理員，以及 Firestore 規則是否設定正確。</td></tr>";
+        tableBody.innerHTML = "<tr><td colspan='5' style='color:#ff3333;'>Permission Denied. 規則設定錯誤或無權限。</td></tr>";
       }
     }
 
+    // 登入邏輯
     document.getElementById('login-btn').addEventListener('click', async () => {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       const btn = document.getElementById('login-btn');
       
-      errorMsg.innerText = "";
+      document.getElementById('error-msg').innerText = "";
       btn.innerText = "Authenticating...";
       
       try {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         
-        // 前端防護：檢查是不是管理員信箱
         if (userCredential.user.email !== ADMIN_EMAIL) {
           throw new Error("此帳號無 Root 權限");
         }
 
         document.getElementById('login-section').style.display = 'none';
         document.getElementById('dashboard-section').style.display = 'block';
-        
-        // 登入成功後開始抓資料
         fetchLogs();
       } catch (error) {
-        errorMsg.innerText = `登入拒絕: ${error.message || "帳號或密碼錯誤"}`;
-        btn.innerText = "System Login";
+        document.getElementById('error-msg').innerText = `登入拒絕: ${error.message}`;
+        btn.innerText = "Initialize Connection";
       }
     });
 
     document.getElementById('refresh-btn').addEventListener('click', fetchLogs);
+
+    // ==========================================
+    // 新增使用者與配發權限邏輯 (利用底層 REST API)
+    // ==========================================
+    document.getElementById('create-user-btn').addEventListener('click', async () => {
+      const newEmail = document.getElementById('new-email').value.trim();
+      const newPassword = document.getElementById('new-password').value;
+      const newLink = document.getElementById('new-link').value.trim();
+      const msgBox = document.getElementById('create-msg');
+      
+      if (!newEmail || !newPassword || !newLink) {
+        msgBox.style.color = "#ff3333";
+        msgBox.innerText = "錯誤：請填寫所有欄位。";
+        return;
+      }
+
+      const btn = document.getElementById('create-user-btn');
+      btn.disabled = true;
+      btn.innerText = "Deploying...";
+      msgBox.innerText = "";
+
+      try {
+        // 1. 呼叫底層 API 建立帳號 (此方法不會讓當前管理員被登出)
+        const createAuthUrl = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`;
+        const res = await fetch(createAuthUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: newEmail, password: newPassword, returnSecureToken: false })
+        });
+        
+        const data = await res.json();
+        
+        if (data.error) {
+          throw new Error(data.error.message);
+        }
+
+        const newUid = data.localId; // 取得新建立的 UID
+
+        // 2. 將講義連結寫入 Firestore (使用剛才取得的 UID 作為檔名)
+        await setDoc(doc(db, "readers", newUid), {
+          driveLink: newLink,
+          downloadCount: 0,
+          activityLogs: ["[系統] 帳號建立與權限配發完成"]
+        });
+
+        // 成功提示與清空表單
+        msgBox.style.color = "#4caf50";
+        msgBox.innerText = `[SUCCESS] 帳號建立成功！UID: ${newUid}`;
+        document.getElementById('new-email').value = '';
+        document.getElementById('new-password').value = '';
+        document.getElementById('new-link').value = '';
+        
+        // 更新監控報表
+        fetchLogs();
+
+      } catch (error) {
+        msgBox.style.color = "#ff3333";
+        msgBox.innerText = `[FAILED] 建立失敗: ${error.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Deploy New Node (建立帳號與權限)";
+      }
+    });
+
   </script>
 </body>
 </html>
