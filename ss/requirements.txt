@@ -1,0 +1,5 @@
+streamlit==1.32.0
+PyMuPDF==1.23.26
+Pillow==10.2.0
+blind-watermark==0.3.0
+opencv-python-headless==4.9.0.80
